@@ -18,8 +18,8 @@
     <p class="lead">条件を選ぶと、登録した店から3つに絞ります。</p>
   </header>
 
-  <section class="card" aria-labelledby="h-pick">
-    <h2 id="h-pick">条件</h2>
+  <section class="card panel" id="tab-pick" aria-labelledby="h-pick">
+    <h2 id="h-pick">条件を選ぶ</h2>
     <form id="pick-form" class="grid">
       <div class="row2">
         <div><label for="q-area">エリア</label><select id="q-area"></select></div>
@@ -58,11 +58,12 @@
       </div>
       <button class="primary" type="submit" id="pick-btn">3つに絞る</button>
     </form>
+    <p class="note" id="no-shops">まだ店がありません。下の「登録」から足してください。</p>
     <p class="note" id="pick-note" role="status"></p>
     <ol id="picks" class="picks"></ol>
   </section>
 
-  <section class="card" aria-labelledby="h-add">
+  <section class="card panel" id="tab-add" aria-labelledby="h-add" hidden>
     <h2 id="h-add">店を登録する</h2>
     <form id="add-form" class="grid">
       <div><label for="a-name">店の名前</label><input type="text" id="a-name" maxlength="40" autocomplete="off" required></div>
@@ -95,9 +96,9 @@
     </form>
   </section>
 
-  <section aria-labelledby="h-list" class="grid">
+  <section class="panel grid" id="tab-list" aria-labelledby="h-list" hidden>
     <div class="listhead"><h2 id="h-list">登録した店</h2><span class="count" id="count"></span></div>
-    <p class="note" id="empty">まだ店がありません。上の「店を登録する」から足してください。</p>
+    <p class="note" id="empty">まだ店がありません。下の「登録」から足してください。</p>
     <ul id="shops" class="shops"></ul>
   </section>
 
@@ -105,6 +106,11 @@
     <p>登録した店は、この端末の中にだけ保存されます。ほかの人や別の端末からは見えません。</p>
   </footer>
 </main>
+<nav class="tabs" aria-label="画面の切り替え">
+  <button type="button" data-tab="pick" aria-current="page">選ぶ</button>
+  <button type="button" data-tab="add">登録</button>
+  <button type="button" data-tab="list">一覧<span class="badge" id="tab-count"></span></button>
+</nav>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

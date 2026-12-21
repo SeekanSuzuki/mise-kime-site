@@ -48,12 +48,21 @@
     values.forEach(function (v) { var o = document.createElement("option"); o.value = v; list.append(o); });
   }
 
-  function describe(s) {
+  /* 店の条件を、小さい札(チップ)の並びにする。 */
+  function chips(s) {
+    var wrap = el("div", "chips");
     var people = ["solo", "small", "large"].filter(function (k) { return s.people && s.people.indexOf(k) >= 0; })
       .map(function (k) { return PEOPLE[k]; }).join("・");
-    var parts = [s.area, s.genre, BUDGET[s.budget] || "", people];
-    if (s.memo) parts.push(s.memo);
-    return parts.filter(Boolean).join(" / ");
+    [s.area, s.genre, BUDGET[s.budget] || "", people].filter(Boolean).forEach(function (t) { wrap.append(el("span", "chip", t)); });
+    return wrap;
+  }
+
+  function showTab(name) {
+    ["pick", "add", "list"].forEach(function (k) { $("tab-" + k).hidden = k !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+      if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
   }
 
   /* 条件に合う店だけを返す。予算は「その金額までに収まる店」。 */
@@ -84,12 +93,16 @@
     $("pick-btn").disabled = shops.length === 0;
     $("empty").hidden = shops.length > 0;
     $("count").textContent = "(" + shops.length + "件)";
+    $("tab-count").textContent = shops.length ? String(shops.length) : "";
+    $("no-shops").hidden = shops.length > 0;
     var ul = $("shops");
     ul.textContent = "";
     shops.forEach(function (s) {
       var li = el("li");
       var box = el("div");
-      box.append(el("div", "name", s.name), el("div", "meta", describe(s)), el("div", "meta visit", L.visitLabel(s)));
+      box.append(el("div", "name", s.name), chips(s));
+      if (s.memo) box.append(el("div", "meta", s.memo));
+      box.append(el("div", "meta visit", L.visitLabel(s)));
       var rec = el("button", "small", "記録"); rec.type = "button";
       rec.addEventListener("click", function () { toggleVisitForm(box, s, rec); });
       var del = el("button", "small", "消す"); del.type = "button";
@@ -159,7 +172,8 @@
     $("pick-note").textContent = "合う店は " + hit.length + " 軒。" + (hit.length > 3 ? "もう一度押すと選び直します。" : "");
     chosen.forEach(function (s) {
       var li = el("li");
-      li.append(el("div", "name", s.name), el("div", "meta", describe(s)));
+      li.append(el("div", "name", s.name), chips(s));
+      if (s.memo) li.append(el("div", "meta", s.memo));
       out.append(li);
     });
     $("pick-btn").textContent = hit.length > 3 ? "選び直す" : "3つに絞る";
@@ -194,5 +208,8 @@
   $("pick-form").addEventListener("submit", pick);
   $("pick-form").addEventListener("change", function () { $("pick-btn").textContent = "3つに絞る"; });
   $("add-form").addEventListener("submit", add);
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+    b.addEventListener("click", function () { showTab(b.dataset.tab); });
+  });
   renderAll();
 })();
