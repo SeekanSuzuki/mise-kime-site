@@ -82,7 +82,7 @@
     fillDatalist($("genres"), uniq("genre"));
     $("pick-btn").disabled = shops.length === 0;
     $("empty").hidden = shops.length > 0;
-    $("count").textContent = shops.length ? shops.length + " 軒" : "";
+    $("count").textContent = "(" + shops.length + "件)";
     var ul = $("shops");
     ul.textContent = "";
     shops.forEach(function (s) {
