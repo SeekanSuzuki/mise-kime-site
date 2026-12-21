@@ -59,6 +59,7 @@
 
   function showTab(name) {
     ["pick", "add", "list"].forEach(function (k) { $("tab-" + k).hidden = k !== name; });
+    if (name !== "add") $("bulk").hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
       if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
@@ -205,6 +206,45 @@
     $("a-name").focus();
   }
 
+  /* まとめて追加。店名とエリアが同じ店はすでにあるので飛ばす。 */
+  function bulk(ev) {
+    ev.preventDefault();
+    var r = L.parseBulk($("b-text").value);
+    var have = {};
+    shops.forEach(function (s) { have[s.name + "\n" + s.area] = true; });
+    var added = [], dup = 0;
+    r.items.forEach(function (it) {
+      var k = it.name + "\n" + it.area;
+      if (have[k]) { dup++; return; }
+      have[k] = true;
+      it.id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      added.push(it);
+    });
+    var note = $("bulk-note"), errs = $("bulk-errors");
+    errs.textContent = "";
+    if (added.length) {
+      var before = shops;
+      shops = shops.concat(added);
+      if (!save()) { shops = before; note.textContent = "保存できませんでした。"; return; }
+    }
+    note.textContent = added.length + " 件を登録しました。" + (dup ? "すでにある店 " + dup + " 件は飛ばしました。" : "") +
+      (r.errors.length ? "読み取れない行が " + r.errors.length + " 行あります。" : "");
+    if (!r.errors.length) $("b-text").value = "";
+    else {
+      var keep = $("b-text").value.split(/\r?\n/).filter(function (l, i) {
+        return r.errors.some(function (e) { return e.line === i + 1; });
+      });
+      $("b-text").value = keep.join("\n");
+      r.errors.forEach(function (e) { errs.append(el("li", null, "もとの " + e.line + " 行目: " + e.reason)); });
+    }
+    renderAll();
+  }
+
+  $("bulk-form").addEventListener("submit", bulk);
+  $("open-bulk").addEventListener("click", function () {
+    $("bulk").hidden = !$("bulk").hidden;
+    if (!$("bulk").hidden) $("b-text").focus();
+  });
   $("pick-form").addEventListener("submit", pick);
   $("pick-form").addEventListener("change", function () { $("pick-btn").textContent = "3つに絞る"; });
   $("add-form").addEventListener("submit", add);

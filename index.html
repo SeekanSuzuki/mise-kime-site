@@ -65,6 +65,7 @@
 
   <section class="card panel" id="tab-add" aria-labelledby="h-add" hidden>
     <h2 id="h-add">店を登録する</h2>
+    <p class="note">登録しても、エリア・ジャンル・予算はそのまま残ります。続けて入れられます。<button type="button" class="linkbtn" id="open-bulk">まとめて追加する</button></p>
     <form id="add-form" class="grid">
       <div><label for="a-name">店の名前</label><input type="text" id="a-name" maxlength="40" autocomplete="off" required></div>
       <div class="row2">
@@ -93,6 +94,18 @@
       <div><label for="a-memo">メモ(省略可)</label><input type="text" id="a-memo" maxlength="60" autocomplete="off"></div>
       <button class="secondary" type="submit">登録する</button>
       <p class="note" id="add-note" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card panel" id="bulk" aria-labelledby="h-bulk" hidden>
+    <h2 id="h-bulk">まとめて追加する</h2>
+    <form id="bulk-form" class="grid">
+      <p class="note">1行に1店。<code>店名, エリア, ジャンル, 予算, 行った日</code> の順に、カンマかタブで区切ります。予算(1〜4)と行った日(2030-01-31 の形)は省略できます。予算を省くと「3,000円まで」、人数は「1人」「2〜4人」になります。</p>
+      <label for="b-text">貼り付け</label>
+      <textarea id="b-text" rows="6" spellcheck="false" placeholder="見本の定食屋, エリアA, 和食, 1, 2030-01-31"></textarea>
+      <button class="secondary" type="submit">まとめて登録する</button>
+      <p class="note" id="bulk-note" role="status"></p>
+      <ul id="bulk-errors" class="errors"></ul>
     </form>
   </section>
 

@@ -38,7 +38,34 @@
     return "最後に行った日 " + toDay(v) + (a ? "(" + a + ")" : "");
   }
 
-  var api = { AGAIN: AGAIN, parseDay: parseDay, toDay: toDay, isRecent: isRecent, excludeRecent: excludeRecent, visitLabel: visitLabel };
+  /* まとめて追加: 1 行 1 店。「店名, エリア, ジャンル, 予算(1〜4), 行った日(YYYY-MM-DD)」。
+     区切りは , 、 タブ。予算と行った日は省略できる(予算の既定は 2)。 */
+  function parseBulk(text) {
+    var items = [], errors = [];
+    String(text || "").split(/\r?\n/).forEach(function (raw, i) {
+      var line = raw.trim();
+      if (!line) return;
+      var f = line.split(/[,、，\t]/).map(function (x) { return x.trim(); });
+      var bad = function (why) { errors.push({ line: i + 1, reason: why }); };
+      if (f.length < 3 || !f[0] || !f[1] || !f[2]) return bad("店名・エリア・ジャンルが要ります");
+      if (f.length > 5) return bad("項目が多すぎます");
+      if (f[0].length > 40 || f[1].length > 20 || f[2].length > 20) return bad("文字数が長すぎます");
+      var budget = 2;
+      if (f[3]) {
+        if (!/^[1-4]$/.test(f[3])) return bad("予算は 1〜4 で書いてください");
+        budget = Number(f[3]);
+      }
+      var shop = { name: f[0], area: f[1], genre: f[2], budget: budget, people: ["solo", "small"], memo: "" };
+      if (f[4]) {
+        if (!parseDay(f[4])) return bad("行った日は 2030-01-31 の形で書いてください");
+        shop.lastVisit = f[4];
+      }
+      items.push(shop);
+    });
+    return { items: items, errors: errors };
+  }
+
+  var api = { parseBulk: parseBulk, AGAIN: AGAIN, parseDay: parseDay, toDay: toDay, isRecent: isRecent, excludeRecent: excludeRecent, visitLabel: visitLabel };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MiseLogic = api;
 })(typeof window !== "undefined" ? window : this);
