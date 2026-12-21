@@ -5,6 +5,7 @@
   var KEY = "mise-kime:v1";
   var BUDGET = { 1: "1,000円まで", 2: "3,000円まで", 3: "5,000円まで", 4: "5,000円より上" };
   var PEOPLE = { solo: "1人", small: "2〜4人", large: "5人以上" };
+  var L = window.MiseLogic;
   var $ = function (id) { return document.getElementById(id); };
 
   var shops = load();
@@ -88,7 +89,9 @@
     shops.forEach(function (s) {
       var li = el("li");
       var box = el("div");
-      box.append(el("div", "name", s.name), el("div", "meta", describe(s)));
+      box.append(el("div", "name", s.name), el("div", "meta", describe(s)), el("div", "meta visit", L.visitLabel(s)));
+      var rec = el("button", "small", "記録"); rec.type = "button";
+      rec.addEventListener("click", function () { toggleVisitForm(box, s, rec); });
       var del = el("button", "small", "消す"); del.type = "button";
       del.addEventListener("click", function () {
         if (!del.dataset.armed) {
@@ -101,19 +104,55 @@
         shops = shops.filter(function (x) { return x.id !== s.id; });
         save(); renderAll();
       });
-      li.append(box, del);
+      var btns = el("div", "btns"); btns.append(rec, del);
+      li.append(box, btns);
       ul.append(li);
     });
+  }
+
+  function toggleVisitForm(box, s, btn) {
+    var old = box.querySelector("form");
+    if (old) { old.remove(); return; }
+    var f = el("form", "visitform");
+    var d = document.createElement("input"); d.type = "date"; d.required = true;
+    d.value = L.parseDay(s.lastVisit) ? s.lastVisit : L.toDay(new Date());
+    d.setAttribute("aria-label", "行った日");
+    var a = document.createElement("select"); a.setAttribute("aria-label", "また行きたいか");
+    [1, 2, 3].forEach(function (k) { var o = el("option", null, L.AGAIN[k]); o.value = String(k); a.append(o); });
+    a.value = String(L.AGAIN[s.again] ? s.again : 2);
+    var ok = el("button", "small", "保存"); ok.type = "submit";
+    var msg = el("p", "note");
+    f.append(d, a, ok, msg);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!L.parseDay(d.value)) { msg.textContent = "行った日を入れてください。"; return; }
+      var prev = { lastVisit: s.lastVisit, again: s.again };
+      s.lastVisit = d.value; s.again = Number(a.value);
+      if (!save()) {
+        s.lastVisit = prev.lastVisit; s.again = prev.again;
+        msg.textContent = "保存できませんでした。";
+        return;
+      }
+      renderAll();
+    });
+    box.append(f);
+    d.focus();
   }
 
   function pick(ev) {
     ev.preventDefault();
     var q = { area: $("q-area").value, genre: $("q-genre").value, people: $("q-people").value, budget: $("q-budget").value };
-    var hit = matches(shops, q);
+    var pool = shops;
+    var skip = $("q-skip").checked;
+    if (skip) pool = L.excludeRecent(shops, Number($("q-days").value), new Date());
+    var hit = matches(pool, q);
     var out = $("picks");
     out.textContent = "";
     if (!hit.length) {
-      $("pick-note").textContent = "条件に合う店がありません。条件をゆるめるか、店を登録してください。";
+      var rest = matches(shops, q).length;
+      $("pick-note").textContent = skip && rest
+        ? "最近行った店を外したため、候補がありません。外す設定を切るか、「最近」を短くしてください。"
+        : "条件に合う店がありません。条件をゆるめるか、店を登録してください。";
       return;
     }
     var chosen = sample(hit, 3);

@@ -43,6 +43,17 @@
           </select>
         </div>
       </div>
+      <div class="row2">
+        <label class="inline"><input type="checkbox" id="q-skip"> 最近行った店を外す</label>
+        <div>
+          <label for="q-days">「最近」の長さ</label>
+          <select id="q-days">
+            <option value="7">7日</option>
+            <option value="14" selected>14日</option>
+            <option value="30">30日</option>
+          </select>
+        </div>
+      </div>
       <button class="primary" type="submit" id="pick-btn">3つに絞る</button>
     </form>
     <p class="note" id="pick-note" role="status"></p>
@@ -92,6 +103,7 @@
     <p>登録した店は、この端末の中にだけ保存されます。ほかの人や別の端末からは見えません。</p>
   </footer>
 </main>
+<script src="logic.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
