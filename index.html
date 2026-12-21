@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>店決め</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>店決め</h1>
+    <p class="lead">条件を選ぶと、登録した店から3つに絞ります。</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-pick">
+    <h2 id="h-pick">条件</h2>
+    <form id="pick-form" class="grid">
+      <div class="row2">
+        <div><label for="q-area">エリア</label><select id="q-area"></select></div>
+        <div><label for="q-genre">気分</label><select id="q-genre"></select></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="q-people">人数</label>
+          <select id="q-people">
+            <option value="">指定なし</option>
+            <option value="solo">1人</option>
+            <option value="small">2〜4人</option>
+            <option value="large">5人以上</option>
+          </select>
+        </div>
+        <div>
+          <label for="q-budget">予算(1人)</label>
+          <select id="q-budget">
+            <option value="">指定なし</option>
+            <option value="1">1,000円まで</option>
+            <option value="2">3,000円まで</option>
+            <option value="3">5,000円まで</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" type="submit" id="pick-btn">3つに絞る</button>
+    </form>
+    <p class="note" id="pick-note" role="status"></p>
+    <ol id="picks" class="picks"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-add">
+    <h2 id="h-add">店を登録する</h2>
+    <form id="add-form" class="grid">
+      <div><label for="a-name">店の名前</label><input type="text" id="a-name" maxlength="40" autocomplete="off" required></div>
+      <div class="row2">
+        <div><label for="a-area">エリア</label><input type="text" id="a-area" maxlength="20" autocomplete="off" list="areas" required><datalist id="areas"></datalist></div>
+        <div><label for="a-genre">ジャンル</label><input type="text" id="a-genre" maxlength="20" autocomplete="off" list="genres" required><datalist id="genres"></datalist></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="a-budget">予算(1人)</label>
+          <select id="a-budget">
+            <option value="1">1,000円まで</option>
+            <option value="2" selected>3,000円まで</option>
+            <option value="3">5,000円まで</option>
+            <option value="4">それ以上</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>向いている人数</legend>
+          <div class="checks">
+            <label><input type="checkbox" id="a-solo" checked> 1人</label>
+            <label><input type="checkbox" id="a-small" checked> 2〜4人</label>
+            <label><input type="checkbox" id="a-large"> 5人以上</label>
+          </div>
+        </fieldset>
+      </div>
+      <div><label for="a-memo">メモ(省略可)</label><input type="text" id="a-memo" maxlength="60" autocomplete="off"></div>
+      <button class="secondary" type="submit">登録する</button>
+      <p class="note" id="add-note" role="status"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-list" class="grid">
+    <div class="listhead"><h2 id="h-list">登録した店</h2><span class="count" id="count"></span></div>
+    <p class="note" id="empty">まだ店がありません。上の「店を登録する」から足してください。</p>
+    <ul id="shops" class="shops"></ul>
+  </section>
+
+  <footer>
+    <p>登録した店は、この端末の中にだけ保存されます。ほかの人や別の端末からは見えません。</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
